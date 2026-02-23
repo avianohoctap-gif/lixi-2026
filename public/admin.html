@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🔧 Admin - Lì Xì 2026</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#1a1a2e;color:#fff;min-height:100vh;padding:16px}
+.w{max-width:500px;margin:0 auto}
+h1{text-align:center;font-size:1.5rem;margin-bottom:4px;color:#FFD700}
+.sub{text-align:center;color:#888;font-size:.85rem;margin-bottom:20px}
+.card{background:#16213e;border-radius:14px;padding:20px;margin-bottom:16px;border:1px solid #1a365d}
+.card h2{font-size:1rem;color:#FFD700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+label{display:block;font-size:.82rem;color:#aaa;margin-bottom:4px}
+input{width:100%;padding:10px 12px;background:#0f3460;border:1px solid #1a365d;border-radius:8px;color:#fff;font-size:.95rem;margin-bottom:10px}
+input:focus{outline:none;border-color:#FFD700}
+.row{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:10px;background:#0f3460;border-radius:8px}
+.row .amt{color:#FFD700;font-weight:700;min-width:100px}
+.row input{width:70px;margin:0;text-align:center}
+.row .lbl{color:#888;font-size:.8rem}
+.row .del{background:none;border:none;color:#555;cursor:pointer;font-size:1.1rem;padding:0 4px}.row .del:hover{color:#e74c3c}
+.btn{width:100%;padding:12px;border:none;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;margin-top:8px;transition:all .2s}
+.btn-gold{background:linear-gradient(135deg,#FFD700,#C5A000);color:#1a1a2e}
+.btn-gold:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(255,215,0,.3)}
+.btn-out{background:none;border:2px solid #FFD700;color:#FFD700}
+.btn-out:hover{background:rgba(255,215,0,.1)}
+.btn-red{background:none;border:2px solid #e74c3c;color:#e74c3c;font-size:.85rem}
+.btn-red:hover{background:rgba(231,76,60,.1)}
+.add{width:100%;padding:8px;background:none;border:2px dashed #333;border-radius:8px;color:#666;cursor:pointer;font-size:.85rem;margin-bottom:8px}
+.add:hover{border-color:#FFD700;color:#FFD700}
+.info{padding:12px;background:#0f3460;border-radius:8px;text-align:center;margin:10px 0;font-size:.85rem}
+.info b{color:#FFD700}
+.msg{padding:10px;border-radius:8px;text-align:center;margin:8px 0;font-size:.85rem}
+.msg-ok{background:#1b4332;color:#95d5b2}
+.msg-err{background:#3c1111;color:#f4978e}
+.hist{max-height:300px;overflow-y:auto}
+.hrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1a365d;font-size:.85rem}
+.hrow:last-child{border:none}
+.hrow .n{font-weight:600}.hrow .a{color:#FFD700;font-weight:700}
+.hrow .t{color:#666;font-size:.7rem}
+.empty{color:#555;text-align:center;padding:16px}
+#loginBox{text-align:center;padding:40px 0}
+#loginBox h2{color:#FFD700;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>🔧 Quản Trị Lì Xì</h1>
+<p class="sub">Năm Bính Ngọ 2026 🐴</p>
+
+<!-- LOGIN -->
+<div id="loginBox">
+<div class="card">
+<h2>🔐 Đăng nhập Admin</h2>
+<label>Admin Key</label>
+<input type="password" id="keyInput" placeholder="Nhập admin key..." onkeydown="if(event.key==='Enter')login()">
+<div id="loginMsg"></div>
+<button class="btn btn-gold" onclick="login()">Đăng nhập</button>
+</div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="panel" style="display:none">
+
+<div class="card">
+<h2>💰 Cài Đặt Giải Thưởng</h2>
+<div id="prizeList"></div>
+<button class="add" onclick="addPrize()">+ Thêm mệnh giá</button>
+<div class="info" id="poolInfo"></div>
+<button class="btn btn-gold" onclick="saveSetup()">🎉 Lưu & Bắt đầu mới</button>
+<div id="setupMsg"></div>
+</div>
+
+<div class="card">
+<h2>📊 Trạng Thái</h2>
+<div class="info" id="statusInfo">Đang tải...</div>
+<button class="btn btn-out" onclick="loadAdmin()" style="font-size:.85rem">🔄 Làm mới</button>
+</div>
+
+<div class="card">
+<h2>📋 Lịch Sử Bốc Thăm</h2>
+<div class="hist" id="histList"><div class="empty">Chưa có ai bốc</div></div>
+</div>
+
+<div class="card">
+<h2>⚠️ Nguy Hiểm</h2>
+<button class="btn btn-red" onclick="resetGame()">🗑️ Reset (giữ giải thưởng, xóa kết quả)</button>
+</div>
+
+<div class="card" style="text-align:center">
+<h2>🔗 Link Chia Sẻ</h2>
+<p style="font-size:.85rem;color:#aaa;margin-bottom:8px">Gửi link này vào nhóm Lark:</p>
+<input id="shareLink" readonly style="text-align:center;font-weight:700;color:#FFD700;cursor:pointer" onclick="this.select();document.execCommand('copy');showMsg('copyMsg','Đã copy!','ok')">
+<div id="copyMsg"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+let KEY = '';
+const fmt = n => n.toLocaleString('vi-VN') + 'đ';
+
+function login() {
+  KEY = document.getElementById('keyInput').value.trim();
+  if (!KEY) return;
+  fetch('/api/admin?key=' + KEY).then(r => r.json()).then(d => {
+    if (d.error) { showMsg('loginMsg', '❌ ' + d.error, 'err'); return; }
+    document.getElementById('loginBox').style.display = 'none';
+    document.getElementById('panel').style.display = 'block';
+    document.getElementById('shareLink').value = location.origin;
+    renderPrizes(d.prizes);
+    renderStatus(d);
+    renderHist(d.results);
+  }).catch(() => showMsg('loginMsg', '❌ Không kết nối được server', 'err'));
+}
+
+function renderPrizes(prizes) {
+  const el = document.getElementById('prizeList');
+  el.innerHTML = prizes.map((p, i) => `
+    <div class="row" data-i="${i}">
+      <span class="amt">${fmt(p.amount)}</span>
+      <input type="number" value="${p.quantity}" min="0" class="qty" onchange="updateInfo()">
+      <span class="lbl">tờ</span>
+      <button class="del" onclick="this.closest('.row').remove();updateInfo()">✕</button>
+    </div>
+  `).join('');
+  updateInfo();
+}
+
+function addPrize() {
+  const a = prompt('Mệnh giá (VNĐ):');
+  if (!a || isNaN(a) || +a <= 0) return;
+  const el = document.getElementById('prizeList');
+  const div = document.createElement('div');
+  div.className = 'row';
+  div.innerHTML = `<span class="amt">${fmt(+a)}</span><input type="number" value="1" min="0" class="qty" onchange="updateInfo()"><span class="lbl">tờ</span><button class="del" onclick="this.closest('.row').remove();updateInfo()">✕</button>`;
+  div.dataset.amount = +a;
+  el.appendChild(div);
+  updateInfo();
+}
+
+function updateInfo() {
+  let tot = 0, money = 0;
+  document.querySelectorAll('#prizeList .row').forEach(r => {
+    const q = +r.querySelector('.qty').value || 0;
+    const a = r.dataset.amount || parseInt(r.querySelector('.amt').textContent.replace(/[^\d]/g, ''));
+    tot += q; money += q * a;
+  });
+  document.getElementById('poolInfo').innerHTML = `<b>${tot}</b> phong bì · Tổng: <b>${fmt(money)}</b>`;
+}
+
+function getPrizes() {
+  const prizes = [];
+  document.querySelectorAll('#prizeList .row').forEach(r => {
+    const q = +r.querySelector('.qty').value || 0;
+    const a = r.dataset.amount || parseInt(r.querySelector('.amt').textContent.replace(/[^\d]/g, ''));
+    if (a > 0 && q > 0) prizes.push({ amount: +a, quantity: q });
+  });
+  return prizes;
+}
+
+function saveSetup() {
+  const prizes = getPrizes();
+  if (!prizes.length) { showMsg('setupMsg', '❌ Cần ít nhất 1 giải', 'err'); return; }
+  if (!confirm('⚠️ Lưu giải thưởng mới sẽ XÓA toàn bộ kết quả cũ. Tiếp tục?')) return;
+  fetch('/api/admin/setup', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key: KEY, prizes }),
+  }).then(r => r.json()).then(d => {
+    if (d.ok) { showMsg('setupMsg', `✅ Đã lưu! ${d.total} phong bì sẵn sàng`, 'ok'); loadAdmin(); }
+    else showMsg('setupMsg', '❌ ' + (d.error || 'Lỗi'), 'err');
+  });
+}
+
+function resetGame() {
+  if (!confirm('Xóa toàn bộ kết quả bốc thăm?')) return;
+  fetch('/api/admin/reset', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key: KEY }),
+  }).then(r => r.json()).then(d => { if (d.ok) { alert('✅ Đã reset!'); loadAdmin(); } });
+}
+
+function loadAdmin() {
+  fetch('/api/admin?key=' + KEY).then(r => r.json()).then(d => {
+    renderStatus(d);
+    renderHist(d.results);
+  });
+}
+
+function renderStatus(d) {
+  const total = d.prizes.reduce((s, p) => s + p.quantity, 0);
+  document.getElementById('statusInfo').innerHTML = `
+    Đã bốc: <b>${d.count}</b> · Còn lại: <b>${d.remaining}</b> / ${total} phong bì
+  `;
+}
+
+function renderHist(results) {
+  const el = document.getElementById('histList');
+  if (!results || !results.length) { el.innerHTML = '<div class="empty">Chưa có ai bốc</div>'; return; }
+  el.innerHTML = [...results].reverse().map(r => {
+    const t = new Date(r.time);
+    return `<div class="hrow"><div><span class="n">${r.name}</span><br><span class="t">${t.toLocaleString('vi-VN')}</span></div><span class="a">${fmt(r.amount)}</span></div>`;
+  }).join('');
+}
+
+function showMsg(elId, text, type) {
+  const el = document.getElementById(elId);
+  el.innerHTML = `<div class="msg msg-${type}">${text}</div>`;
+  setTimeout(() => el.innerHTML = '', 3000);
+}
+</script>
+</body>
+</html>
